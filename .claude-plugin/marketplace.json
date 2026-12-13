@@ -1,0 +1,12 @@
+{
+  "name": "loqman-code-agent",
+  "owner": { "name": "loqmanali" },
+  "metadata": { "description": "Flutter source-code tools for Claude Code by loqmanali." },
+  "plugins": [
+    {
+      "name": "code-agent",
+      "source": "./",
+      "description": "The shape and rule violations of a Flutter project, read-only."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# spec: CA-1
+name: code_agent
+description: MCP server that gives an AI agent the shape and rule violations of a Flutter project.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  analyzer: ^14.7.0
+  dart_mcp: ^0.5.2
+  path: ^1.9.0
+  yaml: ^3.1.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  stream_channel: ^2.1.4
+  test: ^1.25.6

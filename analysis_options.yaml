@@ -1,0 +1,2 @@
+# spec: CA-1
+include: package:lints/recommended.yaml

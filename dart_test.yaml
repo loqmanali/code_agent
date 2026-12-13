@@ -1,0 +1,5 @@
+# spec: CA-5
+tags:
+  # Scaffolds real Flutter apps and needs the owner's skills: `dart test -x slow`
+  # while editing.
+  slow:

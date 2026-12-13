@@ -1,0 +1,17 @@
+# spec: CA-7. pubspec.lock is committed: the launcher resolves from it.
+.DS_Store
+*.log
+*.swp
+*.iml
+.idea/
+.vscode/
+.claude/settings.local.json
+
+# Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+pubspec_overrides.yaml
