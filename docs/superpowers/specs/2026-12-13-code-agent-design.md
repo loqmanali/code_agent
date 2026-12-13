@@ -155,12 +155,28 @@ this behaviour.
 The repository is a Claude Code plugin and its own marketplace, so installing
 needs no clone and no `claude mcp add`. This brings forward the plugin of phase 3.
 
-- Plugin `code-agent`, marketplace `loqman-code-agent`, version 0.1.0 (the same
+- Plugin `code-agent`, marketplace `loqman-code-agent`, version 0.1.1 (the same
   as `pubspec.yaml`), MIT. MCP server `code-agent`, started by
   `scripts/code-agent-mcp.sh` from `${CLAUDE_PLUGIN_ROOT}`, from source.
 - Skill `use-code-agent`: when to call a tool instead of reading files.
 - The launcher works from a fresh clone without `.dart_tool`, also from a path
   with spaces. `pubspec.lock` is committed.
-- The owner's skills are not copied in. A `check` that needs the code guard and
-  cannot find it fails and names the skill; it never reports clean.
+- Replaced by CA-8: the code guard script is copied in. No skill is.
 - The repository holds no client project names and no personal paths.
+
+## Bundled code guard (CA-8)
+`check` must work on a plain project on a machine without the owner's skills.
+This replaces the CA-7 rule that the skills are not copied in.
+
+- The repository ships `tool/.vendor/flutter_code_guard.dart`, a byte-for-byte
+  copy of the script of the skill `flutter-code-guard`. Only the script. The
+  folder is hidden so that `dart format` and `dart analyze` skip it.
+- Order: `CODE_GUARD_SCRIPT`, else the installed skill script (newer on the
+  owner's machine), else the copy. A starter-kit project's own
+  `tool/flutter_code_guard.dart` still comes before all three.
+- The copy is found from the server's own package, whatever the working
+  directory.
+- A `CODE_GUARD_SCRIPT` that points at no file is an error, never a fallback
+  and never clean.
+- A test fails when the copy differs from the installed skill and says how to
+  refresh it; it is skipped where the skill is absent.

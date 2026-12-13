@@ -17,7 +17,7 @@ base class CodeAgentServer extends MCPServer with ToolsSupport {
   CodeAgentServer(super.channel, {String? defaultRoot, this.codeGuardScript})
     : defaultRoot = defaultRoot ?? Directory.current.path,
       super.fromStreamChannel(
-        implementation: Implementation(name: 'code_agent', version: '0.1.0'),
+        implementation: Implementation(name: 'code_agent', version: '0.1.1'),
         instructions:
             'Reads a Flutter project without changing it: map for its shape, '
             'query for declarations and their users, check for rule '

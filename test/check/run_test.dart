@@ -1,4 +1,4 @@
-// spec: CA-1, CA-6, CA-7
+// spec: CA-1, CA-6, CA-8
 import 'dart:io';
 
 import 'package:code_agent/src/check/finding.dart';
@@ -14,6 +14,9 @@ const guardOk =
     'flutter_code_guard: 0 failures, 0 warnings, 2 files (baseline: off)\n';
 const archOk = 'check_architecture: OK (1 pubspecs)\n';
 const guardScript = '/skills/code guard.dart';
+const skillScript =
+    '.claude/skills/flutter-code-guard/scripts/flutter_code_guard.dart';
+const bundledGuard = 'tool/.vendor/flutter_code_guard.dart';
 
 /// Records each call and answers with the next of [results].
 final class FakeScanners {
@@ -132,13 +135,55 @@ void main() {
     );
   });
 
-  // spec: CA-7
-  test('without the skill, the error names what is missing', () {
-    expect(
-      check(Project.open(tempProject()), environment: {'HOME': tempDir()}),
-      checkError('needs the skill flutter-code-guard'),
+  // spec: CA-8
+  test('without the skill, the bundled code guard runs', () async {
+    final found = await check(
+      Project.open(
+        tempProject(
+          files: {'lib/a.dart': 'void f() {\n  setState(() {});\n}\n'},
+        ),
+      ),
+      environment: {'HOME': tempDir()},
     );
+    expect(found.map((f) => (f.rule, f.path, f.line)), [
+      ('set-state', 'lib/a.dart', 2),
+    ]);
   });
+
+  // spec: CA-8
+  test(
+    'the installed skill wins over the bundled copy, env over both',
+    () async {
+      final home = tempDir({skillScript: '', 'mine.dart': ''});
+      Future<String> used(Map<String, String> environment) async {
+        final fake = FakeScanners([result(guardOk)]);
+        await check(
+          Project.open(tempProject()),
+          environment: environment,
+          run: fake.run,
+        );
+        return fake.calls.single.$2.first;
+      }
+
+      expect(await used({'HOME': home}), p.join(home, skillScript));
+      final mine = p.join(home, 'mine.dart');
+      expect(await used({'HOME': home, 'CODE_GUARD_SCRIPT': mine}), mine);
+    },
+  );
+
+  // spec: CA-8
+  final installed = File(
+    p.join(Platform.environment['HOME'] ?? '', skillScript),
+  );
+  test('the bundled copy is the installed skill script', () {
+    expect(
+      File(bundledGuard).readAsBytesSync(),
+      installed.readAsBytesSync(),
+      reason:
+          'the bundled code guard is stale; refresh it from the repo root: '
+          'cp "${installed.path}" $bundledGuard',
+    );
+  }, skip: installed.existsSync() ? false : 'the skill is not installed');
 
   const dup =
       '[duplicates] lib/a.dart:1 9-line block [0123456789] also at: lib/b.dart:4\n'

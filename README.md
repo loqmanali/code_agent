@@ -1,4 +1,4 @@
-<!-- spec: CA-4, CA-7 -->
+<!-- spec: CA-4, CA-7, CA-8 -->
 # code_agent
 
 An MCP server that tells an agent a Flutter project's shape and rule
@@ -18,13 +18,14 @@ does not edit your files. It comes as a Claude Code plugin with the server
 |---|---|
 | `map`, `query` | nothing; works before `pub get` |
 | `query` with `usages` | `pub get` in the target project |
-| `check` on a plain project | the skill `flutter-code-guard` in `~/.claude/skills/`, or `CODE_GUARD_SCRIPT` pointing at its script |
-| `check` on a starter-kit project (has `tool/check_architecture.dart`) | the project's own `tool/flutter_code_guard.dart`; without it, the same skill |
+| `check` on a plain project | nothing; the code guard is included |
+| `check` on a starter-kit project (has `tool/check_architecture.dart`) | the project's own `tool/flutter_code_guard.dart`; without it, the same code guard as a plain project |
 | `check` with scope `changed` | a git repository |
 
-The skills `flutter-code-guard` and `flutter-starter-kit` are the author's own
-and are not part of this repository. Without the code guard `check` fails and
-says so; it never reports a project as clean.
+The code guard is the script of the author's skill `flutter-code-guard`, copied
+to `tool/.vendor/`. `check` uses the first of: `CODE_GUARD_SCRIPT`, the skill
+installed in `~/.claude/skills/`, the copy. The skill `flutter-starter-kit` is
+not part of this repository.
 
 ## Install
 
@@ -102,6 +103,13 @@ dart analyze
 ```
 
 The tests tagged `slow` (`dart test`) also need Flutter and the two skills.
+
+A test fails when the copy in `tool/.vendor/` differs from the installed skill.
+Refresh it, byte for byte, from the repository root:
+
+```sh
+cp ~/.claude/skills/flutter-code-guard/scripts/flutter_code_guard.dart tool/.vendor/
+```
 
 ## License
 

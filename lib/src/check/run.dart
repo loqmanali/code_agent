@@ -1,6 +1,7 @@
-// spec: CA-1, CA-6, CA-7
+// spec: CA-1, CA-6, CA-8
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:path/path.dart' as p;
 
@@ -41,7 +42,7 @@ Future<List<Finding>> check(
   final guard = kit && File(own).existsSync()
       ? own
       : codeGuardScript ??
-            _defaultCodeGuard(environment ?? Platform.environment);
+            await _defaultCodeGuard(environment ?? Platform.environment);
   final runner = run ?? _run;
   final found = [
     if (kit)
@@ -107,22 +108,39 @@ String _existing(Project project, String asked) {
   throw CheckException('no such path in the project: $asked');
 }
 
-String _defaultCodeGuard(Map<String, String> env) {
-  final script = p.absolute(
-    env['CODE_GUARD_SCRIPT'] ??
-        p.join(
-          env['HOME'] ?? '',
-          '.claude/skills/flutter-code-guard/scripts/flutter_code_guard.dart',
-        ),
-  );
+/// spec: CA-8. `CODE_GUARD_SCRIPT`, else the installed skill (newer than any
+/// copy on the machine that writes it), else the copy this server ships.
+Future<String> _defaultCodeGuard(Map<String, String> env) async {
+  var script = env['CODE_GUARD_SCRIPT'];
+  if (script == null) {
+    // With no HOME the path would be read under the working directory.
+    final home = env['HOME'] ?? '';
+    final skill = p.join(
+      home,
+      '.claude/skills/flutter-code-guard/scripts/flutter_code_guard.dart',
+    );
+    script = home.isNotEmpty && File(skill).existsSync()
+        ? skill
+        : await _bundledCodeGuard();
+  }
+  script = p.absolute(script);
   if (!File(script).existsSync()) {
     throw CheckException(
-      'code guard not found: $script. `check` needs the skill '
-      'flutter-code-guard there, or set CODE_GUARD_SCRIPT to its script; '
-      '`map` and `query` work without it.',
+      'code guard not found: $script. Point CODE_GUARD_SCRIPT at the script, '
+      'or unset it; `map` and `query` work without it.',
     );
   }
   return script;
+}
+
+/// Found from this package, not from the working directory: that is the
+/// caller's project. The folder is hidden so that neither `dart format` nor
+/// `dart analyze` touches the copy.
+Future<String> _bundledCodeGuard() async {
+  final lib = await Isolate.resolvePackageUri(Uri.parse('package:code_agent/'));
+  return p.normalize(
+    p.join(lib!.toFilePath(), '../tool/.vendor/flutter_code_guard.dart'),
+  );
 }
 
 /// `dart <script>`, not `dart run`: that one resolves packages first and writes

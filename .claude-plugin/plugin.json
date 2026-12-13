@@ -1,7 +1,7 @@
 {
   "name": "code-agent",
   "displayName": "Code Agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Read a Flutter project's shape, declarations, users and rule violations without reading its files: map, query, check.",
   "author": { "name": "loqmanali", "url": "https://github.com/loqmanali" },

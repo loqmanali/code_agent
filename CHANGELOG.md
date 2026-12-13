@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- `check` works on a plain project without the skill `flutter-code-guard`: the
+  plugin ships a copy of its script. An installed skill still wins, and
+  `CODE_GUARD_SCRIPT` over both (spec CA-8).
+
 ## 0.1.0
 
 First release, as a Claude Code plugin (spec CA-7).

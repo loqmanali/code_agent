@@ -3,7 +3,7 @@ name: use-code-agent
 description: Use when you need to learn the layout of a Flutter or Dart project, find a class, widget, provider or file and who uses it, or list rule violations. Call the code-agent tools map, query and check instead of reading many files or grepping.
 ---
 
-<!-- spec: CA-7 -->
+<!-- spec: CA-7, CA-8 -->
 # Reading a Flutter project with code-agent
 
 Tools (MCP server `code-agent`): `map`, `query`, `check`. They answer in short lines and read the files as they are on disk.
@@ -35,4 +35,4 @@ Use grep for what is not a declaration or file name: string contents, comments, 
 
 - `more: N (from: X)` means there is more: call again with `from: X`.
 - `no changed files: nothing was checked` is not a clean result.
-- An error is never "no findings". `code guard not found` means `check` needs the `flutter-code-guard` skill on this machine (or `CODE_GUARD_SCRIPT`); `map` and `query` still work.
+- An error is never "no findings". `check` carries its own code guard; `code guard not found` means `CODE_GUARD_SCRIPT` points at no file (or the plugin install is broken). `map` and `query` still work.
